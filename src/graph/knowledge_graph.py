@@ -1,10 +1,15 @@
+import os
 from neo4j import GraphDatabase
 
 class KnowledgeGraph:
-    def __init__(self, uri="bolt://localhost:7687", user="neo4j", password="**Start**"):
-        """Initializes the connection to Neo4j Desktop."""
+    def __init__(self, uri=None, user=None, password=None):
+        uri = uri or os.environ.get("NEO4J_URI", "bolt://localhost:7687")
+        user = user or os.environ.get("NEO4J_USER", "neo4j")
+        password = password or os.environ.get("NEO4J_PASSWORD")
+        if not password:
+            raise RuntimeError("Set the NEO4J_PASSWORD environment variable first.")
         self.driver = GraphDatabase.driver(uri, auth=(user, password))
-
+        
     def close(self):
         """Closes the connection pool."""
         self.driver.close()
@@ -61,13 +66,12 @@ class KnowledgeGraph:
             print(f">>> Records: {records}")
             return records
     
-    def initialize_ml_graph(self):  # ← 4 spaces (next method)
+    def initialize_ml_graph(self):  
         """Seeds the ML Knowledge Graph..."""
         
         # 1. Create Concepts safely using MERGE
         concepts_query = """
         // Fundamental Concepts
-         
         MERGE (c2:Concept {name: "Linear Algebra"}) ON CREATE SET c2.difficulty = 1, c2.description = "Vectors, matrices, and operations"
         MERGE (c3:Concept {name: "Statistics Basics"}) ON CREATE SET c3.difficulty = 1, c3.description = "Mean, variance, distributions"
 

@@ -1,4 +1,17 @@
+text
+# Office documents
 *.pptx
 *.xlsx
-x.docx
+*.docx
+
+# Python cache
 __pycache__/
+
+# Environment variables & virtual environments
+.env
+env/
+venv/
+venv_demo_env/
+
+# App data
+storage/

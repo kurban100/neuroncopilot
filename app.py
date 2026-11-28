@@ -4,6 +4,7 @@ from llama_index.core import VectorStoreIndex, StorageContext, load_index_from_s
 from llama_index.llms.ollama import Ollama
 from llama_index.embeddings.huggingface import HuggingFaceEmbedding
 from src.graph.knowledge_graph import KnowledgeGraph
+from pathlib import Path
 
 # ============ CONFIGURE MODELS ============
 Settings.llm = Ollama(model="qwen2.5:0.5b", request_timeout=360.0)
@@ -30,10 +31,11 @@ TEACHING_PROMPTS = {
     
     Ask ONE guiding question that encourages critical thinking.""",
     
-    "clarification": """The student asked a brief question: {query}
-    
-    Ask ONE clarifying question to understand exactly what aspect they want to learn about. 
-    Keep it focused and helpful.""",
+    "clarification": """Student asked: "{query}"
+
+Respond with exactly one short question (under 15 words) asking 
+what specific aspect they want to know about. 
+Output ONLY the question. No other text.""",
     
     "quiz": """Create a multiple-choice quiz question about: {query}
     
@@ -92,13 +94,15 @@ def apply_teaching_behavior(query, behavior_type, base_response):
 
 @st.cache_resource
 def load_query_engine():
-    persist_dir = r"D:\Neuron_Copilot_Demo\storage"
-    
-    if not os.path.exists(persist_dir):
+    persist_dir = Path(__file__).parent / "storage"
+
+    if not persist_dir.exists():
         st.error(f"❌ Storage not found at {persist_dir}!")
         st.stop()
-    
-    storage_context = StorageContext.from_defaults(persist_dir=persist_dir)
+
+    storage_context = StorageContext.from_defaults(
+        persist_dir=str(persist_dir)
+    )
     index = load_index_from_storage(storage_context)
     return index.as_query_engine(llm=Settings.llm)
 
